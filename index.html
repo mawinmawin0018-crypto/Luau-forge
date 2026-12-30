@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="A mobile Luau script editor and script library for Roblox developers.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Luau Forge</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0e14;--panel:#141923;--panel2:#1a2230;--line:#273244;--text:#edf2fa;--muted:#8e9bad;--red:#ff465d;--green:#47d7a0}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,sans-serif}
+    header{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:#10151f;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+    .brand{font-weight:850;letter-spacing:.3px;font-size:18px}.brand span{color:var(--red)}.sub{font-size:11px;color:var(--muted);margin-top:2px}
+    button,select,input{font:inherit}button{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 13px;font-weight:650}
+    button.primary{background:var(--red);border-color:var(--red);color:white}button:active{transform:scale(.98)}
+    main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:12px}
+    .toolbar,.panelhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar .spacer{flex:1}
+    .file{flex:1;min-width:140px;background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:10px;color:var(--text)}
+    .editorbox,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .panelhead{padding:11px 13px;border-bottom:1px solid var(--line);justify-content:space-between}
+    .panelhead small{color:var(--muted)}textarea{display:block;width:100%;min-height:48vh;resize:vertical;border:0;outline:0;background:#0e131c;color:#dce8f8;padding:16px;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:4;white-space:pre;overflow:auto}
+    .status{padding:9px 13px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between}
+    #output{padding:13px;min-height:90px;max-height:230px;overflow:auto;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;color:#c6d2e3}
+    .log{margin:0 0 5px}.ok{color:var(--green)}.warn{color:#ffc56b}.err{color:#ff7182}
+    .hint{color:var(--muted);font-size:12px;line-height:1.55}.scripts{display:flex;gap:7px;flex-wrap:wrap;padding:12px}
+    .scriptchip{font-size:12px;padding:8px 10px}.foot{color:var(--muted);font-size:11px;text-align:center;padding:5px 0 18px}
+    @media(min-width:760px){main{grid-template-columns:1fr 290px}.editorarea{grid-column:1}.side{grid-column:2;grid-row:1 / span 3}.editorarea textarea{min-height:62vh}}
+  </style>
+</head>
+<body>
+<header><div><div class="brand">LUAU <span>FORGE</span></div><div class="sub">Mobile script editor · Roblox development</div></div><button id="installBtn" hidden>Install App</button></header>
+<main>
+  <section class="editorarea">
+    <div class="toolbar">
+      <input id="filename" class="file" value="MyScript.lua" aria-label="ชื่อไฟล์">
+      <button id="newBtn">New</button><button id="saveBtn">Save</button><button id="openBtn">Open</button><input id="filePicker" type="file" accept=".lua,.luau,.txt" hidden>
+    </div>
+    <div class="editorbox" style="margin-top:10px">
+      <div class="panelhead"><strong>🧩 Code Editor</strong><small id="cursor">Luau</small></div>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">-- Luau Forge | Roblox script editor
+-- เขียนโค้ด Luau ของคุณที่นี่
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+print("Hello, " .. player.Name .. "!")
+
+</textarea>
+      <div class="status"><span id="statusText">Ready</span><span id="count">0 lines</span></div>
+    </div>
+    <div class="toolbar" style="margin-top:10px">
+      <button class="primary" id="checkBtn">✓ Check Script</button><button id="copyBtn">Copy Code</button><button id="clearBtn">Clear</button>
+    </div>
+  </section>
+  <aside class="side">
+    <section class="panel">
+      <div class="panelhead"><strong>Console</strong><button id="clearLog" style="padding:5px 8px;font-size:11px">Clear</button></div>
+      <div id="output"><div class="log">Luau Forge ready.</div><div class="log warn">หมายเหตุ: เว็บนี้ไม่รันโค้ดภายใน Roblox Client</div></div>
+    </section>
+    <section class="panel" style="margin-top:12px">
+      <div class="panelhead"><strong>Script Library</strong><small>Local storage</small></div>
+      <div class="scripts" id="scripts"><span class="hint">ยังไม่มีสคริปต์ที่บันทึก</span></div>
+    </section>
+    <section class="panel" style="margin-top:12px;padding:13px">
+      <strong>วิธีใช้งาน</strong>
+      <p class="hint">เขียนหรือวาง Luau → Check Script เพื่อตรวจรูปแบบเบื้องต้น → Save เพื่อเก็บไว้ในเครื่อง → Copy Code แล้วนำไปวางใน Roblox Studio เพื่อทดสอบในเกมของคุณ</p>
+    </section>
+  </aside>
+  <div class="foot">Luau Forge · PWA · Works offline after first load</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), code=$('code');
+function log(msg,kind=''){const d=document.createElement('div');d.className='log '+kind;d.textContent=msg;$('output').appendChild(d);$('output').scrollTop=$('output').scrollHeight}
+function update(){const n=code.value.split('\n').length;$('count').textContent=n+' lines';$('statusText').textContent='Edited';}
+code.addEventListener('input',update);update();
+$('checkBtn').onclick=()=>{
+  const s=code.value, issues=[];
+  let quote=null, escaped=false, line=1, stack=[];
+  for(let i=0;i<s.length;i++){const c=s[i],next=s[i+1];
+    if(c==='\n')line++;
+    if(quote){if(escaped){escaped=false;continue}if(c==='\\'){escaped=true;continue}if(c===quote)quote=null;continue}
+    if(c==='"'||c==="'"){quote=c;continue}
+    if(c==='-'&&next==='-'){while(i<s.length&&s[i]!=='\n')i++;line++;continue}
+    if(c==='('||c==='['||c==='{')stack.push({c,line});
+    if(c===')'||c===']'||c==='}'){const want={')':'(',']':'[','}':'{'}[c],top=stack.pop();if(!top||top.c!==want)issues.push('วงเล็บไม่ตรงกันที่บรรทัด '+line)}
+  }
+  if(quote)issues.push('อาจมี string ที่ยังไม่ปิด');
+  for(const x of stack)issues.push('อาจขาด '+({'(' : ')','[':']','{':'}'}[x.c])+' หลังบรรทัด '+x.line);
+  if(!s.trim())issues.push('ไฟล์ว่าง');
+  if(issues.length){log('พบข้อสังเกต '+issues.length+' รายการ','warn');issues.forEach(x=>log('• '+x,'err'))}
+  else log('ตรวจเบื้องต้นผ่าน — ไม่พบวงเล็บหรือ string ที่เปิดค้าง (ไม่ใช่การคอมไพล์ Luau)','ok');
+};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(code.value);log('คัดลอกโค้ดแล้ว','ok')}catch(e){code.select();log('เลือกโค้ดแล้ว กรุณากด Copy จากเมนูของอุปกรณ์','warn')}};
+$('clearBtn').onclick=()=>{if(confirm('ล้างโค้ดทั้งหมด?')){code.value='';update();log('Cleared')}}; 
+$('clearLog').onclick=()=>$('output').innerHTML='';
+$('newBtn').onclick=()=>{if(!code.value.trim()||confirm('เริ่มไฟล์ใหม่?')){code.value='';$('filename').value='Untitled.luau';update()}};
+$('saveBtn').onclick=()=>{
+ const name=$('filename').value.trim()||'script.luau',blob=new Blob([code.value],{type:'text/plain'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.endsWith('.lua')||name.endsWith('.luau')?name:name+'.luau';a.click();URL.revokeObjectURL(a.href);
+ const lib=JSON.parse(localStorage.getItem('luauForgeLibrary')||'{}');lib[name]=code.value;localStorage.setItem('luauForgeLibrary',JSON.stringify(lib));renderLibrary();log('บันทึก '+name+' แล้ว','ok');
+};
+$('openBtn').onclick=()=>$('filePicker').click();
+$('filePicker').onchange=async e=>{const f=e.target.files[0];if(f){code.value=await f.text();$('filename').value=f.name;update();log('เปิด '+f.name+' แล้ว','ok')}};
+function renderLibrary(){const lib=JSON.parse(localStorage.getItem('luauForgeLibrary')||'{}'),root=$('scripts');root.innerHTML='';const names=Object.keys(lib);if(!names.length){root.innerHTML='<span class="hint">ยังไม่มีสคริปต์ที่บันทึก</span>';return}names.forEach(n=>{const b=document.createElement('button');b.className='scriptchip';b.textContent=n;b.onclick=()=>{code.value=lib[n];$('filename').value=n;update();log('โหลด '+n)};root.appendChild(b)})}
+renderLibrary();
+let installPrompt;$('installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').hidden=true}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').hidden=false});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>log('Service worker unavailable','warn')));
+</script>
+</body></html>
